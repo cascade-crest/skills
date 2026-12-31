@@ -1,0 +1,19 @@
+# What must pass before a commit lands on main. Run: land
+# The rules and the format: ~/.pi/agent/coding-standards/landing.md
+setup = "uv sync --locked"
+
+[[check]]
+run = "uvx ruff@latest format --check . && uvx ruff@latest check . && uvx ty@latest check --python .venv"
+
+[[check]]
+run = "uv run pytest -q"
+ran = '^[1-9]\d* passed'
+
+[[check]]
+run = "npx --yes skills@1.5.22 add . --list"
+ran = '^.*introduced-doubt-rate'
+
+# Planted bugs must make a test fail.
+[[check]]
+run = "bash scripts/mutation-gate.sh"
+paths = ["*.py", "pyproject.toml", "uv.lock", "scripts/*"]
